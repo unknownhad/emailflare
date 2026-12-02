@@ -1,0 +1,31 @@
+name: Bug report
+description: Report a reproducible problem using synthetic data only.
+body:
+  - type: markdown
+    attributes:
+      value: Do not include tokens, real addresses, account IDs, mailbox contents, raw mail, private logs or production screenshots. Report vulnerabilities privately.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction using synthetic data
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit, operating system, Node version and browser
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This report contains no credentials, real mail, personal data or private deployment settings.
+          required: true

@@ -1,0 +1,59 @@
+{
+  "name": "emailflare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.0.0" },
+  "description": "A private, single-owner mailbox on Cloudflare Workers, D1, R2, Queues and Access.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:worker": "node scripts/wrangler.mjs dev",
+    "setup": "node installer/server.mjs",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run && npm run test:installer && npm run test:release",
+    "test:installer": "node --test test/installer.test.mjs",
+    "test:release": "node --test test/release.test.mjs",
+    "test:browser": "playwright test",
+    "check": "npm run typecheck && npm test && npm run build",
+    "deploy": "npm run build && node scripts/wrangler.mjs deploy",
+    "db:local": "node scripts/wrangler.mjs d1 migrations apply MAIL_DB --local",
+    "db:remote": "node scripts/wrangler.mjs d1 migrations apply MAIL_DB --remote",
+    "configure:access": "node scripts/configure-access.mjs",
+    "verify:private": "node scripts/verify-private.mjs",
+    "scan:public": "node scripts/scan-public.mjs",
+    "scan:history": "node scripts/scan-public.mjs --history",
+    "repo:check": "node scripts/repository-guards.mjs",
+    "repo:protect": "node scripts/repository-guards.mjs --apply",
+    "screenshots:setup": "node scripts/capture-setup.mjs",
+    "screenshots:mailbox": "node scripts/capture-mailbox.mjs",
+    "export:template": "node scripts/export-template.mjs"
+  },
+  "dependencies": {
+    "dompurify": "3.5.0",
+    "jose": "6.2.18",
+    "lucide-react": "1.84.0",
+    "mimetext": "3.0.28",
+    "postal-mime": "4.2.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.1"
+    }
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.1",
+    "@cloudflare/workers-types": "5.20261129.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "4.1.12",
+    "wrangler": "4.169.1"
+  }
+}

@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+"${EMAILFLARE_NODE:-node}" scripts/scan-public.mjs --staged
