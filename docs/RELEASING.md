@@ -9,8 +9,8 @@
    pass against the latest base branch; no force pushes, main deletion or merge
    commits. Nobody, including the owner, bypasses this ruleset.
 2. **Owner approval:** pull requests need code-owner approval, latest-push
-   approval and resolved conversations. Changes dismiss stale approvals; only
-   the owner can dismiss reviews. Only the owner's exact GitHub user ID can
+   approval and resolved conversations. Changes dismiss stale approvals.
+   Only the owner's exact GitHub user ID can
    bypass the review rules, **through a PR only**, since GitHub does not permit
    self-approval. There is no role-wide, app or deploy-key bypass.
 3. **Release tags:** only the owner can create, change or delete `v*` tags.
@@ -22,6 +22,10 @@ the owner should have write access. Actions allow only the reviewed checkout
 and setup-node SHAs, with read-only tokens and bot review approval disabled.
 Keep auto-merge off. Account administrators can change these
 settings, so protect the owner account with a passkey or MFA.
+
+The verifier rejects extra writers, deploy keys and pending invitations.
+GitHub did not persist the per-user review-dismissal option for this personal
+repository, so that option is not listed as an enforced rule.
 
 ## Configure and verify
 

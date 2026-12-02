@@ -50,10 +50,6 @@ export function materializeRulesets(templates, ownerId) {
       if (actor.actor_type !== "User" || actor.actor_id !== 0) throw new Error("Unexpected bypass actor in release policy.");
       actor.actor_id = ownerId;
     }
-    for (const rule of result.rules) {
-      const restriction = rule.parameters?.dismissal_restriction;
-      if (restriction) restriction.allowed_actors = [{ id: ownerId, type: "User" }];
-    }
     return result;
   });
 }
@@ -99,6 +95,16 @@ export async function configureRepository(repo, { apply = false, client = github
   }
   const current = await client(base);
   if (!contains(current, repositorySettings)) problems.push("Repository merge settings do not match the release policy.");
+  await attempt("Write access", async () => {
+    const collaborators = await client(`${base}/collaborators?affiliation=all&per_page=100`);
+    if (collaborators.length >= 100) throw new Error("Too many collaborators for bounded verification.");
+    const writers = collaborators.filter((entry) => entry.permissions?.push || entry.permissions?.admin || entry.permissions?.maintain);
+    if (writers.length !== 1 || writers[0].login.toLowerCase() !== policy.owner.toLowerCase()) {
+      throw new Error("Only the repository owner may have collaborator write access.");
+    }
+    if ((await client(`${base}/keys?per_page=100`)).length) throw new Error("Deploy keys are not allowed.");
+    if ((await client(`${base}/invitations?per_page=100`)).length) throw new Error("Pending invitations need owner review.");
+  });
   await attempt("Actions permissions", async () => {
     if (!contains(await client(`${base}/actions/permissions/workflow`), workflowSettings)) throw new Error("Tokens must be read-only and unable to approve pull requests.");
     const actions = await client(`${base}/actions/permissions`);

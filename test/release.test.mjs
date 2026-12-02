@@ -24,6 +24,8 @@ async function fakeRepository(visibility = "public") {
     workflow: { ...workflowSettings },
     actions: { enabled: true, allowed_actions: "selected", sha_pinning_required: true },
     selectedActions: structuredClone(policy.allowedActions),
+    collaborators: [{ login: policy.owner, permissions: { admin: true, push: true } }],
+    keys: [], invitations: [],
     forkApproval: { approval_policy: "all_external_contributors" },
     reporting: { enabled: true }, securityFixes: { enabled: true, paused: false },
   };
@@ -33,6 +35,14 @@ async function fakeRepository(visibility = "public") {
     if (suffix === "") {
       if (method === "PATCH") Object.assign(state.repository, body);
       return structuredClone(state.repository);
+    }
+    const access = {
+      "/collaborators?affiliation=all&per_page=100": "collaborators",
+      "/keys?per_page=100": "keys", "/invitations?per_page=100": "invitations",
+    };
+    if (access[suffix]) {
+      assert.equal(method, "GET", "Repository guards must not grant or remove access.");
+      return structuredClone(state[access[suffix]]);
     }
     const config = {
       "/actions/permissions/workflow": "workflow", "/actions/permissions": "actions",
@@ -89,7 +99,7 @@ test("only the exact owner can bypass PR review, and never via direct push", () 
   for (const key of ["require_code_owner_review", "require_last_push_approval", "dismiss_stale_reviews_on_push", "required_review_thread_resolution"]) {
     assert.equal(parameters[key], true);
   }
-  assert.deepEqual(parameters.dismissal_restriction, { enabled: true, allowed_actors: [{ id: 12345, type: "User" }] });
+  assert.equal(Object.hasOwn(parameters, "dismissal_restriction"), false);
   assert.deepEqual(parameters.allowed_merge_methods, ["squash"]);
   assert.equal(approval.rules.some((rule) => rule.type === "required_status_checks"), false);
 });
@@ -136,6 +146,22 @@ test("repo check rejects unreviewed action sources, tags and blanket allowances"
     mutate(fake.state);
     const result = await configureRepository("example/repository", { client: fake.client });
     assert.ok(result.problems.some((problem) => problem.startsWith("Actions permissions:")));
+    assert.equal(fake.calls.every((call) => call.method === "GET"), true);
+  }
+});
+
+test("repo check rejects extra writers, deploy keys and pending invitations without changing access", async () => {
+  const cases = [
+    (state) => { state.collaborators.push({ login: "another-maintainer", permissions: { push: true } }); },
+    (state) => { state.keys.push({ id: 1, read_only: false }); },
+    (state) => { state.keys.push({ id: 1, read_only: true }); },
+    (state) => { state.invitations.push({ id: 1 }); },
+  ];
+  for (const mutate of cases) {
+    const fake = await fakeRepository();
+    mutate(fake.state);
+    const result = await configureRepository("example/repository", { client: fake.client });
+    assert.ok(result.problems.some((problem) => problem.startsWith("Write access:")));
     assert.equal(fake.calls.every((call) => call.method === "GET"), true);
   }
 });
