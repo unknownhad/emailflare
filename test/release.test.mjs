@@ -109,6 +109,7 @@ test("release tags are restricted to the owner's exact account", () => {
   assert.deepEqual(tags.conditions.ref_name.include, ["refs/tags/v*"]);
   assert.deepEqual(tags.bypass_actors, [{ actor_id: 12345, actor_type: "User", bypass_mode: "always" }]);
   assert.ok(["creation", "update", "deletion", "non_fast_forward"].every((type) => tags.rules.some((rule) => rule.type === type)));
+  assert.equal(Object.hasOwn(tags.rules.find((rule) => rule.type === "update"), "parameters"), false);
   assert.throws(() => materializeRulesets(policy.templates, 0));
 });
 
