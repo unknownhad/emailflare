@@ -25,8 +25,9 @@ Worker handlers and migrations rather than more conditions in `App.tsx`.
 
 ## Appearance and naming
 
-The display name is Flaremail. Internal package, repository, resource names
-and `EMAILFLARE_*` configuration remain unchanged for compatibility.
+The repository is `flareemail` and the display name is Flaremail. Internal
+package and resource names and `EMAILFLARE_*` configuration remain unchanged
+for compatibility.
 `src/theme.tsx` owns the light/dark/system preference, startup initialization,
 OS changes and cross-tab synchronization. Only `flaremail.theme` is stored in
 the browser; storage errors must not block mailbox access.
