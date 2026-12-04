@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Private security report
-    url: https://github.com/unknownhad/emailflare/security/advisories/new
+    url: https://github.com/unknownhad/flareemail/security/advisories/new
     about: Use private reporting for vulnerabilities. Never post credentials or real mail in an issue.

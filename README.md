@@ -112,8 +112,9 @@ The [search tasks](TODO.md#search) cover operators, filters, result highlighting
 
 ## Configuration and credentials
 
-The app is called Flaremail. Package names, resource names and `EMAILFLARE_*`
-settings retain Emailflare for compatibility with existing installations.
+The repository is `flareemail`; the app is called Flaremail. Package names,
+resource names and `EMAILFLARE_*` settings retain Emailflare for compatibility
+with existing installations.
 
 Private configuration, installation journals and routing snapshots are stored outside the checkout:
 
